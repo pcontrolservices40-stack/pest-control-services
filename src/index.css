@@ -1,0 +1,103 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------
+   BASE STYLES
+------------------------------------------------------------ */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* Stops the sticky navbar from covering section titles
+       when a menu link scrolls to a section */
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-white font-sans text-slate-700 antialiased;
+    margin: 0;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading text-brand-navy;
+  }
+
+  img {
+    @apply max-w-full;
+  }
+
+  /* Clear keyboard focus ring (accessibility) */
+  :focus-visible {
+    @apply outline-none ring-4 ring-brand-lime/60 ring-offset-2;
+  }
+
+  ::selection {
+    @apply bg-brand-lime/30 text-brand-navy;
+  }
+}
+
+/* ------------------------------------------------------------
+   REUSABLE COMPONENT CLASSES
+------------------------------------------------------------ */
+@layer components {
+  /* Page width wrapper used by every section */
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  /* Vertical spacing for every section */
+  .section-padding {
+    @apply py-16 sm:py-20 lg:py-24;
+  }
+
+  /* Buttons */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3
+      text-base font-semibold transition duration-200
+      active:scale-95;
+  }
+
+  .btn-whatsapp {
+    @apply btn bg-[#25D366] text-white shadow-soft hover:bg-[#1ebe5b] hover:-translate-y-0.5;
+  }
+
+  .btn-call {
+    @apply btn bg-brand-navy text-white shadow-soft hover:bg-brand-green hover:-translate-y-0.5;
+  }
+
+  .btn-outline {
+    @apply btn border-2 border-brand-green text-brand-green hover:bg-brand-green hover:text-white;
+  }
+
+  /* White card with soft shadow */
+  .card {
+    @apply rounded-2xl bg-white shadow-soft ring-1 ring-brand-navy/5;
+  }
+
+  /* Gradient text for highlighted words */
+  .text-gradient {
+    @apply bg-gradient-to-r from-brand-green to-brand-lime bg-clip-text text-transparent;
+  }
+}
+
+/* ------------------------------------------------------------
+   ACCESSIBILITY: respect "reduce motion" device setting
+------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
