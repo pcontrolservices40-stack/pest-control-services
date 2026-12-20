@@ -2,12 +2,13 @@ import { motion } from 'framer-motion'
 import { useDeviceCapability } from '@/hooks/useScrollAnimation'
 
 interface SectionHeadingProps {
-  eyebrow?: string        // small label above the title, e.g. "Our Services"
-  title: string           // main title
-  highlight?: string      // optional last word(s) shown in green gradient
-  description?: string    // short paragraph under the title
+  eyebrow?: string
+  title: string
+  highlight?: string
+  description?: string
   align?: 'center' | 'left'
-  light?: boolean         // true when placed on a dark (navy/green) background
+  light?: boolean
+  id?: string
 }
 
 export default function SectionHeading({
@@ -17,6 +18,7 @@ export default function SectionHeading({
   description,
   align = 'center',
   light = false,
+  id,
 }: SectionHeadingProps) {
   const { reduceAnimations } = useDeviceCapability()
 
@@ -24,16 +26,18 @@ export default function SectionHeading({
 
   return (
     <motion.div
-      className={`mb-10 max-w-2xl sm:mb-14 ${alignment}`}
-      initial={{ opacity: 0, y: reduceAnimations ? 0 : 24 }}
+      className={`mb-9 max-w-2xl sm:mb-12 ${alignment}`}
+      initial={{ opacity: 0, y: reduceAnimations ? 0 : 18 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: reduceAnimations ? 0.2 : 0.6, ease: 'easeOut' }}
+      viewport={{ once: true, margin: '-40px' }}
+      transition={{ duration: reduceAnimations ? 0.2 : 0.45, ease: 'easeOut' }}
     >
       {eyebrow && (
         <span
-          className={`mb-3 inline-block rounded-full px-4 py-1 text-sm font-semibold uppercase tracking-wider ${
-            light ? 'bg-white/15 text-white' : 'bg-brand-light text-brand-green'
+          className={`mb-3 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-bold uppercase tracking-wider ${
+            light
+              ? 'bg-white/15 text-brand-yellow ring-1 ring-white/20'
+              : 'bg-brand-sky/15 text-brand-navy ring-1 ring-brand-sky/30'
           }`}
         >
           {eyebrow}
@@ -41,18 +45,25 @@ export default function SectionHeading({
       )}
 
       <h2
-        className={`text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl ${
-          light ? '!text-white' : ''
+        id={id}
+        className={`text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl lg:text-4xl ${
+          light ? '!text-white' : '!text-brand-navy'
         }`}
       >
         {title}{' '}
         {highlight && (
-          <span className={light ? 'text-brand-lime' : 'text-gradient'}>{highlight}</span>
+          <span className={light ? 'text-brand-yellow' : 'text-brand-green'}>
+            {highlight}
+          </span>
         )}
       </h2>
 
       {description && (
-        <p className={`mt-4 text-base sm:text-lg ${light ? 'text-white/80' : 'text-slate-600'}`}>
+        <p
+          className={`mt-3 text-sm leading-relaxed sm:text-base ${
+            light ? 'text-white/80' : 'text-slate-600'
+          }`}
+        >
           {description}
         </p>
       )}

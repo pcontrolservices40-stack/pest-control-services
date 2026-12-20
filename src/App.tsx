@@ -1,32 +1,39 @@
-import { lazy, Suspense } from 'react'
+import { useState } from 'react'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import WhatsAppButton from '@/components/WhatsAppButton'
+import ServiceDetailModal from '@/components/ServiceDetailModal'
 import Hero from '@/sections/Hero'
+import EnquirySection from '@/sections/EnquirySection'
 import TrustIndicators from '@/sections/TrustIndicators'
-
-// Sections below the first screen load only when needed (code splitting)
-const About = lazy(() => import('@/sections/About'))
-const Services = lazy(() => import('@/sections/Services'))
-const WhyChooseUs = lazy(() => import('@/sections/WhyChooseUs'))
-const HowItWorks = lazy(() => import('@/sections/HowItWorks'))
-const Pricing = lazy(() => import('@/sections/Pricing'))
-const Testimonials = lazy(() => import('@/sections/Testimonials'))
-const FAQ = lazy(() => import('@/sections/FAQ'))
-const Contact = lazy(() => import('@/sections/Contact'))
-
-// Empty space shown while a section loads, so the page doesn't jump around
-function SectionPlaceholder() {
-  return <div className="min-h-[300px]" aria-hidden="true" />
-}
+import Services from '@/sections/Services'
+import PropertyCoverage from '@/sections/PropertyCoverage'
+import About from '@/sections/About'
+import WhyChooseUs from '@/sections/WhyChooseUs'
+import Credentials from '@/sections/Credentials'
+import Pricing from '@/sections/Pricing'
+import ServiceAreas from '@/sections/ServiceAreas'
+import FAQ from '@/sections/FAQ'
+import Contact from '@/sections/Contact'
+import type { Service } from '@/data/services'
+import { scrollToSection } from '@/utils/scroll'
 
 export default function App() {
+  const [activeService, setActiveService] = useState<Service | null>(null)
+  const [preselectedService, setPreselectedService] = useState('')
+  const [preselectedProperty, setPreselectedProperty] = useState('')
+
+  const handleEnquire = (serviceName?: string, propertyType?: string) => {
+    if (serviceName) setPreselectedService(serviceName)
+    if (propertyType) setPreselectedProperty(propertyType)
+    scrollToSection('#enquiry')
+  }
+
   return (
     <>
-      {/* Lets keyboard users skip the menu */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-brand-navy focus:px-4 focus:py-2 focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-brand-navy focus:px-4 focus:py-2 focus:text-white"
       >
         Skip to main content
       </a>
@@ -34,25 +41,48 @@ export default function App() {
       <Navbar />
 
       <main id="main-content">
-        <Hero />
+        <Hero onSelectService={setActiveService} />
+
+        <EnquirySection
+          preselectedService={preselectedService}
+          preselectedProperty={preselectedProperty}
+        />
+
         <TrustIndicators />
 
-        <Suspense fallback={<SectionPlaceholder />}>
-          <About />
-          <Services />
-          <WhyChooseUs />
-          <HowItWorks />
-          <Pricing />
-          <Testimonials />
-          <FAQ />
-          <Contact />
-        </Suspense>
+        <Services
+          onSelectService={setActiveService}
+          onEnquireService={(serviceName) => handleEnquire(serviceName)}
+        />
+
+        <PropertyCoverage
+          onSelectProperty={(propertyType) => handleEnquire(undefined, propertyType)}
+        />
+
+        <About />
+
+        <WhyChooseUs />
+
+        <Credentials />
+
+        <Pricing onEnquire={(serviceName, propertyType) => handleEnquire(serviceName, propertyType)} />
+
+        <ServiceAreas />
+
+        <FAQ />
+
+        <Contact />
       </main>
 
-      <Footer />
+      <Footer onSelectService={setActiveService} />
 
-      {/* Floating button, always visible while scrolling */}
       <WhatsAppButton />
+
+      <ServiceDetailModal
+        service={activeService}
+        onClose={() => setActiveService(null)}
+        onEnquire={(serviceName) => handleEnquire(serviceName)}
+      />
     </>
   )
 }

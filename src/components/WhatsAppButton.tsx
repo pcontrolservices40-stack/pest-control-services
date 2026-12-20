@@ -1,11 +1,11 @@
+import { Phone } from 'lucide-react'
 import { motion } from 'framer-motion'
-import { getWhatsAppLink } from '@/utils/whatsapp'
+import { business } from '@/config/business'
+import { getPhoneLink, getWhatsAppLink } from '@/utils/whatsapp'
+import { trackConversion } from '@/utils/analytics'
 import { useDeviceCapability } from '@/hooks/useScrollAnimation'
 
-/* ------------------------------------------------------------------
-   WhatsApp logo as an inline SVG (no extra download needed)
-------------------------------------------------------------------- */
-export function WhatsAppIcon({ className = 'h-6 w-6' }: { className?: string }) {
+export function WhatsAppIcon({ className = 'h-5 w-5' }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -19,80 +19,112 @@ export function WhatsAppIcon({ className = 'h-6 w-6' }: { className?: string }) 
   )
 }
 
-/* ------------------------------------------------------------------
-   1) WhatsAppLink - a normal button you can place anywhere.
-   Used on service cards, pricing, hero and contact.
-
-   Examples:
-     <WhatsAppLink />                                  (general message)
-     <WhatsAppLink message="Hello..." label="Enquire" />
-------------------------------------------------------------------- */
 interface WhatsAppLinkProps {
-  message?: string      // leave empty to use the default message from business.ts
+  message?: string
   label?: string
   className?: string
   fullWidth?: boolean
+  trackingSource?: string
 }
 
 export function WhatsAppLink({
   message,
-  label = 'Chat on WhatsApp',
+  label = 'WhatsApp Us',
   className = '',
   fullWidth = false,
+  trackingSource = 'button',
 }: WhatsAppLinkProps) {
   return (
     <a
       href={getWhatsAppLink(message)}
       target="_blank"
       rel="noopener noreferrer"
+      onClick={() => trackConversion('whatsapp_click', { source: trackingSource })}
       className={`btn-whatsapp ${fullWidth ? 'w-full' : ''} ${className}`}
       aria-label={`${label} (opens WhatsApp)`}
     >
-      <WhatsAppIcon className="h-5 w-5" />
+      <WhatsAppIcon className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
       <span>{label}</span>
     </a>
   )
 }
 
-/* ------------------------------------------------------------------
-   2) WhatsAppButton - the floating button (default export).
-   Sits in the bottom-right corner and stays visible while scrolling.
-------------------------------------------------------------------- */
+/**
+ * Floating Call + WhatsApp quick actions.
+ * Compact and cleanly positioned so they never block page navigation or content.
+ */
 export default function WhatsAppButton() {
   const { reduceAnimations } = useDeviceCapability()
 
   return (
-    <motion.a
-      href={getWhatsAppLink()}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Chat with us on WhatsApp (opens WhatsApp)"
-      className="group fixed z-50 flex items-center gap-3"
-      style={{
-        right: 'max(1rem, env(safe-area-inset-right))',
-        bottom: 'max(1rem, env(safe-area-inset-bottom))',
-      }}
-      initial={{ opacity: 0, scale: reduceAnimations ? 1 : 0.5 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ delay: reduceAnimations ? 0 : 1, duration: 0.4, ease: 'easeOut' }}
-      whileHover={reduceAnimations ? undefined : { scale: 1.08 }}
-      whileTap={{ scale: 0.95 }}
-    >
-      {/* Text label: desktop only, so it never covers content on phones */}
-      <span className="hidden rounded-full bg-white px-4 py-2 text-sm font-semibold text-brand-navy shadow-soft ring-1 ring-brand-navy/10 md:block">
-        Chat on WhatsApp
-      </span>
+    <>
+      {/* Desktop & tablet floating buttons (bottom-right) */}
+      <div
+        className="fixed bottom-5 right-5 z-40 hidden flex-col items-end gap-3 sm:flex"
+        aria-label="Quick contact actions"
+      >
+        <motion.a
+          href={getPhoneLink()}
+          onClick={() => trackConversion('call_click', { source: 'floating_desktop' })}
+          aria-label={`Call ${business.name} now`}
+          className="group flex items-center gap-2.5 rounded-full bg-brand-navy px-4 py-3 text-sm font-semibold text-white shadow-elevated ring-2 ring-white transition hover:bg-brand-navy-dark"
+          whileHover={reduceAnimations ? undefined : { scale: 1.04 }}
+          whileTap={{ scale: 0.96 }}
+        >
+          <Phone className="h-4 w-4 text-brand-yellow" aria-hidden="true" />
+          <span>Call Now</span>
+        </motion.a>
 
-      <span className="relative flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-soft sm:h-16 sm:w-16">
-        {/* Pulsing ring to draw attention (switched off when motion is reduced) */}
-        {!reduceAnimations && (
-          <span
-            className="absolute inset-0 animate-pulse-ring rounded-full bg-[#25D366]"
-            aria-hidden="true"
-          />
-        )}
-        <WhatsAppIcon className="relative h-7 w-7 sm:h-8 sm:w-8" />
-      </span>
-    </motion.a>
+        <motion.a
+          href={getWhatsAppLink()}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => trackConversion('whatsapp_click', { source: 'floating_desktop' })}
+          aria-label="Chat with us on WhatsApp (opens WhatsApp)"
+          className="relative flex items-center gap-2.5 rounded-full bg-[#1E9E52] px-4 py-3 text-sm font-semibold text-white shadow-elevated ring-2 ring-white transition hover:bg-[#168242]"
+          whileHover={reduceAnimations ? undefined : { scale: 1.04 }}
+          whileTap={{ scale: 0.96 }}
+        >
+          {!reduceAnimations && (
+            <span
+              className="pointer-events-none absolute inset-0 animate-pulse-ring rounded-full bg-[#1E9E52]"
+              aria-hidden="true"
+            />
+          )}
+          <WhatsAppIcon className="relative h-5 w-5" />
+          <span className="relative">WhatsApp Us</span>
+        </motion.a>
+      </div>
+
+      {/* Mobile sticky bottom action bar (Call + WhatsApp) */}
+      <div
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-brand-navy/10 bg-white/95 px-3 py-2.5 shadow-[0_-6px_24px_rgba(18,59,112,0.12)] backdrop-blur sm:hidden"
+        style={{ paddingBottom: 'max(0.625rem, env(safe-area-inset-bottom))' }}
+        aria-label="Quick mobile contact bar"
+      >
+        <div className="grid grid-cols-2 gap-2.5">
+          <a
+            href={getPhoneLink()}
+            onClick={() => trackConversion('call_click', { source: 'floating_mobile_bar' })}
+            className="flex items-center justify-center gap-2 rounded-xl bg-brand-navy px-4 py-3 text-sm font-bold text-white shadow-sm active:scale-[0.98]"
+            aria-label={`Call ${business.name}`}
+          >
+            <Phone className="h-4 w-4 text-brand-yellow" aria-hidden="true" />
+            <span>Call Now</span>
+          </a>
+          <a
+            href={getWhatsAppLink()}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackConversion('whatsapp_click', { source: 'floating_mobile_bar' })}
+            className="flex items-center justify-center gap-2 rounded-xl bg-[#1E9E52] px-4 py-3 text-sm font-bold text-white shadow-sm active:scale-[0.98]"
+            aria-label="WhatsApp Us (opens WhatsApp)"
+          >
+            <WhatsAppIcon className="h-4 w-4" />
+            <span>WhatsApp</span>
+          </a>
+        </div>
+      </div>
+    </>
   )
 }

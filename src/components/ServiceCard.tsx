@@ -1,44 +1,53 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { Check } from 'lucide-react'
+import { ArrowRight, Check, ShieldCheck } from 'lucide-react'
 import type { Service } from '@/data/services'
-import { getServiceWhatsAppLink } from '@/utils/whatsapp'
-import { WhatsAppIcon } from '@/components/WhatsAppButton'
 import { useDeviceCapability } from '@/hooks/useScrollAnimation'
 
 interface ServiceCardProps {
   service: Service
-  index?: number   // position in the list, used to stagger the animation
+  index?: number
+  onLearnMore: (service: Service) => void
+  onEnquire: (serviceName: string) => void
 }
 
-export default function ServiceCard({ service, index = 0 }: ServiceCardProps) {
+export default function ServiceCard({
+  service,
+  index = 0,
+  onLearnMore,
+  onEnquire,
+}: ServiceCardProps) {
   const { reduceAnimations } = useDeviceCapability()
   const [imageFailed, setImageFailed] = useState(false)
   const Icon = service.icon
 
   return (
     <motion.article
-      className="card group flex h-full w-full flex-col overflow-hidden transition-shadow duration-300 hover:shadow-xl"
-      initial={{ opacity: 0, y: reduceAnimations ? 0 : 30 }}
+      className={`group flex h-full w-full flex-col overflow-hidden rounded-2xl border-t-4 bg-white shadow-card ring-1 ring-brand-navy/10 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-elevated hover:ring-brand-sky/60 ${service.accentColor}`}
+      initial={{ opacity: 0, y: reduceAnimations ? 0 : 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
       transition={{
-        duration: reduceAnimations ? 0.2 : 0.5,
-        delay: reduceAnimations ? 0 : (index % 3) * 0.1,
+        duration: reduceAnimations ? 0.2 : 0.45,
+        delay: reduceAnimations ? 0 : (index % 3) * 0.08,
         ease: 'easeOut',
       }}
-      whileHover={reduceAnimations ? undefined : { y: -6 }}
     >
-      {/* Image area. Shows an icon if the image is missing */}
-      <div className="relative aspect-[4/3] overflow-hidden bg-brand-light">
+      {/* Clickable image area opens Service Details */}
+      <button
+        type="button"
+        onClick={() => onLearnMore(service)}
+        className="relative block aspect-[4/3] w-full overflow-hidden bg-brand-light text-left focus-visible:ring-inset"
+        aria-label={`View details for ${service.name}`}
+      >
         {imageFailed ? (
-          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-light to-white">
-            <Icon className="h-20 w-20 text-brand-green" aria-hidden="true" />
+          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-navy to-brand-green text-white">
+            <Icon className="h-20 w-20 opacity-90" aria-hidden="true" />
           </div>
         ) : (
           <img
             src={service.image}
-            alt={`${service.name} in Hyderabad`}
+            alt={`${service.name} in Hyderabad - Hyderabads Pest Control`}
             width={640}
             height={480}
             loading="lazy"
@@ -48,38 +57,77 @@ export default function ServiceCard({ service, index = 0 }: ServiceCardProps) {
           />
         )}
 
-        {/* Small icon badge */}
-        <span className="absolute left-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-green shadow-soft">
-          <Icon className="h-5 w-5" aria-hidden="true" />
-        </span>
-      </div>
+        {/* Top badges */}
+        <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
+          <span
+            className={`flex h-10 w-10 items-center justify-center rounded-xl bg-white/95 shadow-sm backdrop-blur ${service.badgeBg}`}
+          >
+            <Icon className="h-5 w-5" aria-hidden="true" />
+          </span>
 
-      {/* Text area */}
+          <span className="inline-flex items-center gap-1 rounded-full bg-brand-yellow px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-brand-navy-dark shadow-sm">
+            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            100 Days Warranty
+          </span>
+        </div>
+
+        {/* Starting price pill if available */}
+        {service.startingPrice && (
+          <span className="absolute bottom-3 left-3 rounded-lg bg-brand-navy/90 px-3 py-1 text-xs font-bold text-white backdrop-blur">
+            Starts from {service.startingPrice}
+          </span>
+        )}
+      </button>
+
+      {/* Card body */}
       <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <h3 className="text-xl font-bold">{service.name}</h3>
-        <p className="mt-2 text-sm text-slate-600 sm:text-base">{service.shortDescription}</p>
+        <button
+          type="button"
+          onClick={() => onLearnMore(service)}
+          className="text-left focus:outline-none"
+        >
+          <h3 className="text-xl font-extrabold text-brand-navy transition-colors group-hover:text-brand-green">
+            {service.name}
+          </h3>
+        </button>
 
-        <ul className="mt-4 space-y-2">
+        <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-brand-green">
+          {service.tagline}
+        </p>
+
+        <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+          {service.shortDescription}
+        </p>
+
+        <ul className="mt-4 space-y-1.5">
           {service.highlights.map((point) => (
-            <li key={point} className="flex items-start gap-2 text-sm text-slate-700">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-lime" aria-hidden="true" />
+            <li key={point} className="flex items-center gap-2 text-xs font-medium text-brand-navy sm:text-sm">
+              <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-green/15 text-brand-green">
+                <Check className="h-3 w-3 stroke-[3]" aria-hidden="true" />
+              </span>
               <span>{point}</span>
             </li>
           ))}
         </ul>
 
-        {/* mt-auto pushes the button to the bottom so all cards line up */}
-        <div className="mt-auto pt-6">
-          <a
-            href={getServiceWhatsAppLink(service.name)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-whatsapp w-full"
-            aria-label={`Enquire about ${service.name} on WhatsApp (opens WhatsApp)`}
+        {/* Clear dual interactive buttons */}
+        <div className="mt-auto grid grid-cols-2 gap-2.5 pt-6">
+          <button
+            type="button"
+            onClick={() => onLearnMore(service)}
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-brand-navy/15 bg-brand-light px-3 py-2.5 text-sm font-bold text-brand-navy transition hover:border-brand-navy hover:bg-white"
           >
-            <WhatsAppIcon className="h-5 w-5" />
-            <span>Enquire on WhatsApp</span>
-          </a>
+            <span>Learn More</span>
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onEnquire(service.name)}
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-navy px-3 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-green"
+          >
+            <span>Get Enquiry</span>
+          </button>
         </div>
       </div>
     </motion.article>

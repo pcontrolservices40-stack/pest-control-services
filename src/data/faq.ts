@@ -1,7 +1,6 @@
 // ============================================================
 //  FREQUENTLY ASKED QUESTIONS
-//  Edit, add or remove questions freely.
-//  Only write things your business can really stand behind.
+//  Simple, honest answers without fabricated exclusions or claims.
 // ============================================================
 
 export interface FAQItem {
@@ -13,50 +12,50 @@ export interface FAQItem {
 export const faqs: FAQItem[] = [
   {
     id: 'services',
-    question: 'Which pest control services do you offer?',
+    question: 'What pest control services do you offer?',
     answer:
-      'We offer termite control, cockroach control, bed bug control, ant control, lizard control and rat control for homes in Hyderabad.',
+      'We offer six core pest control services in Hyderabad: Termite Control, Cockroach Control, Bedbugs Control, Ants Control, Lizards Control and Rats Control.',
   },
   {
     id: 'book',
-    question: 'How can I book a service?',
+    question: 'How can I book a pest control service?',
     answer:
-      'Simply tap the WhatsApp button or call us. Tell us which pest problem you have and the size of your home, and we will share the details with you.',
+      'You can submit the Free Inspection enquiry form on this page, tap the Call Now button, or send us a message on WhatsApp with your pest problem, property type and area.',
   },
   {
-    id: 'price',
+    id: 'property-types',
+    question: 'Do you provide pest control for residential and commercial properties?',
+    answer:
+      'Yes. We serve 1 BHK, 2 BHK, 3 BHK homes, duplex houses, independent houses, residential flats, offices and commercial spaces across Hyderabad.',
+  },
+  {
+    id: 'warranty',
+    question: 'What is included in the 100 Days Warranty?',
+    answer:
+      'We advertise a 100 Days Warranty on all our pest control services. Please speak with our team when booking so we can confirm the warranty coverage and support steps for your specific treatment.',
+  },
+  {
+    id: 'cost',
     question: 'How much does pest control cost?',
     answer:
-      'The cost depends on the type of pest and the size of your home, such as 1 BHK, 2 BHK, 3 BHK or above. Please see our pricing section, or call or WhatsApp us to confirm.',
+      'Indicative starting prices are: Termite Control from ₹4,000 (1 BHK) to ₹7,000+, Cockroach Control from ₹1,600 to ₹2,500+, Bedbugs Control from ₹2,000 to ₹4,000+, and Rats Control starting from ₹2,000. Final pricing depends on property size, infestation level and treatment requirements.',
   },
   {
-    id: 'prepare',
-    question: 'How should I prepare my home before the service?',
+    id: 'suitable-homes',
+    question: 'Are your pest control treatments suitable for homes?',
     answer:
-      'Our team will guide you before the visit. In general, it helps to keep food covered, clear the areas to be treated and keep children and pets away from those areas. Please ask us for exact instructions for your service.',
+      'Yes, our treatments are planned with residential homes and customer comfort in mind, using no-smell chemicals and Bayer products as represented by our business. Our team will share any preparation and re-entry instructions before your visit.',
   },
   {
-    id: 'kids-pets',
-    question: 'Is the treatment safe for children and pets?',
+    id: 'free-inspection',
+    question: 'Do you provide free inspections?',
     answer:
-      'Please speak to us about your family and pets when you book. We will explain the precautions to follow, such as when it is safe to re-enter treated areas.',
-  },
-  {
-    id: 'duration',
-    question: 'How long does a service take?',
-    answer:
-      'The time depends on the type of pest and the size of your home. Our team can give you an idea when you contact us.',
+      'Yes, you can request a free pest control inspection using the enquiry form, by phone, or on WhatsApp. Our team will check your requirements and guide you on the right treatment plan.',
   },
   {
     id: 'areas',
-    question: 'Which areas do you serve?',
+    question: 'Which areas of Hyderabad do you cover?',
     answer:
-      'We serve homes in Hyderabad. Please call or WhatsApp us with your area to confirm that we can visit you.',
-  },
-  {
-    id: 'repeat',
-    question: 'What if the pests come back?',
-    answer:
-      'Please contact us and tell us what you are seeing. We will discuss the next steps with you.',
+      'We serve homes and businesses across Hyderabad, including areas around Dammaiguda, Secunderabad, Uppal, LB Nagar, Kukatpally, Madhapur, Gachibowli and nearby localities. Contact us to confirm availability in your area.',
   },
 ]

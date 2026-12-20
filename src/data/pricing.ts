@@ -1,79 +1,67 @@
 // ============================================================
-//  PRICING CONFIGURATION
-//  Edit the numbers below using the prices from your poster.
-//
-//  - Write a price as a number, e.g. 1500  (no ₹ sign, no commas)
-//  - Leave it as null if you don't want to show a price.
-//    The website will then show "Call for price" instead.
+//  SERVICE PRICING CONFIGURATION (Extracted from Client Poster)
+//  Update prices here to reflect everywhere on the site.
 // ============================================================
 
-export type HomeSize = '1 BHK' | '2 BHK' | '3 BHK' | 'Above 3 BHK'
+export interface PriceTier {
+  label: string
+  price: string
+  propertyType: string // Used when pre-selecting in enquiry form
+}
 
 export interface PricingCategory {
   id: string
-  serviceName: string          // used in the WhatsApp message
-  note?: string                // optional small text under the title
-  prices: Record<HomeSize, number | null>
+  serviceName: string
+  subtitle: string
+  featured?: boolean
+  tiers?: PriceTier[]
+  startingFrom?: string
+  note?: string
 }
-
-export const homeSizes: HomeSize[] = ['1 BHK', '2 BHK', '3 BHK', 'Above 3 BHK']
 
 export const pricingCategories: PricingCategory[] = [
   {
-    id: 'termite',
+    id: 'termite-control',
     serviceName: 'Termite Control',
-    note: 'Final quote depends on the inspection.',
-    prices: {
-      '1 BHK': null,
-      '2 BHK': null,
-      '3 BHK': null,
-      'Above 3 BHK': null,
-    },
+    subtitle: 'Complete woodwork & wall protection',
+    featured: true,
+    tiers: [
+      { label: '1 BHK', price: '₹4,000', propertyType: '1 BHK' },
+      { label: '2 BHK', price: '₹5,000', propertyType: '2 BHK' },
+      { label: '3 BHK', price: '₹6,000', propertyType: '3 BHK' },
+      { label: 'Above', price: '₹7,000+', propertyType: 'Independent House' },
+    ],
   },
   {
-    id: 'cockroach',
+    id: 'cockroach-control',
     serviceName: 'Cockroach Control',
-    prices: {
-      '1 BHK': null,
-      '2 BHK': null,
-      '3 BHK': null,
-      'Above 3 BHK': null,
-    },
+    subtitle: 'Kitchen, bathroom & living areas',
+    tiers: [
+      { label: '1 BHK', price: '₹1,600', propertyType: '1 BHK' },
+      { label: '2 BHK', price: '₹1,800', propertyType: '2 BHK' },
+      { label: '3 BHK', price: '₹2,000', propertyType: '3 BHK' },
+      { label: 'Above', price: '₹2,500+', propertyType: 'Independent House' },
+    ],
   },
   {
-    id: 'bed-bug',
-    serviceName: 'Bed Bug Control',
-    prices: {
-      '1 BHK': null,
-      '2 BHK': null,
-      '3 BHK': null,
-      'Above 3 BHK': null,
-    },
+    id: 'bedbugs-control',
+    serviceName: 'Bedbugs Control',
+    subtitle: 'Mattresses, beds, sofas & bedrooms',
+    tiers: [
+      { label: '1 BHK', price: '₹2,000', propertyType: '1 BHK' },
+      { label: '2 BHK', price: '₹2,500', propertyType: '2 BHK' },
+      { label: '3 BHK', price: '₹3,000', propertyType: '3 BHK' },
+      { label: 'Above', price: '₹4,000+', propertyType: 'Independent House' },
+    ],
   },
   {
-    id: 'rat',
-    serviceName: 'Rat Control',
-    prices: {
-      '1 BHK': null,
-      '2 BHK': null,
-      '3 BHK': null,
-      'Above 3 BHK': null,
-    },
+    id: 'rats-control',
+    serviceName: 'Rats Control',
+    subtitle: 'Homes, parking & commercial spaces',
+    startingFrom: '₹2,000',
+    note: 'Inspection-based pricing for flats, independent houses, offices & commercial spaces.',
   },
 ]
 
-// Text shown when a price is null
-export const priceOnRequestText = 'Call for price'
-
-// Small disclaimer shown under the pricing table. Edit freely.
 export const pricingDisclaimer =
-  'Prices may vary based on the condition of the property. Please call or WhatsApp us to confirm.'
-
-/**
- * Turns a price into text for the website.
- * 1500 -> "₹1,500"    null -> "Call for price"
- */
-export function formatPrice(price: number | null): string {
-  if (price === null) return priceOnRequestText
-  return `₹${price.toLocaleString('en-IN')}`
-}
+  'Prices are indicative and may vary depending on property size, infestation level and treatment requirements. Contact us for a final quotation.'

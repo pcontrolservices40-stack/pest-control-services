@@ -1,5 +1,14 @@
 import { motion } from 'framer-motion'
-import { ClipboardList, Home, IndianRupee, MapPin, MessageCircle, ShieldCheck } from 'lucide-react'
+import {
+  BadgeCheck,
+  Building2,
+  ClipboardCheck,
+  HeartHandshake,
+  MapPin,
+  ShieldCheck,
+  Sparkles,
+  Users,
+} from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { business } from '@/config/business'
 import SectionHeading from '@/components/SectionHeading'
@@ -13,37 +22,46 @@ interface Reason {
   text: string
 }
 
-// Honest reasons only. Edit them to match how your business really works.
 const reasons: Reason[] = [
   {
-    icon: MessageCircle,
-    title: 'Easy to Reach',
-    text: 'Call us or send a WhatsApp message. No forms and no waiting around.',
-  },
-  {
     icon: ShieldCheck,
-    title: 'Six Common Pests Covered',
-    text: 'Termites, cockroaches, bed bugs, ants, lizards and rats, all from one service provider.',
+    title: '100 Days Warranty on All Services',
+    text: 'Clear warranty positioning across every residential and commercial service.',
   },
   {
-    icon: Home,
-    title: 'Plans by Home Size',
-    text: 'Services for 1 BHK, 2 BHK, 3 BHK and bigger homes.',
+    icon: Sparkles,
+    title: 'Professional Pest Control Solutions',
+    text: 'Structured inspection and targeted treatment plans for six major pests.',
   },
   {
-    icon: IndianRupee,
-    title: 'Clear Pricing',
-    text: 'See the prices by home size, or ask us for the details before you decide.',
+    icon: Building2,
+    title: 'Residential & Commercial Services',
+    text: 'Equipped for flats, independent houses, duplexes, offices and shops.',
   },
   {
-    icon: ClipboardList,
-    title: 'Clear Guidance',
-    text: 'We tell you how to prepare and what precautions to follow after the service.',
+    icon: BadgeCheck,
+    title: 'Quality Products',
+    text: 'Using Bayer products and no-smell options as represented by the business.',
+  },
+  {
+    icon: HeartHandshake,
+    title: 'Customer-Focused Approach',
+    text: 'Polite service, clear guidance before and after visits, and honest support.',
   },
   {
     icon: MapPin,
-    title: `Local to ${business.city}`,
-    text: `We focus on homes in ${business.city}, so you deal with a local team.`,
+    title: 'Hyderabad-Wide Coverage',
+    text: 'Responsive local team serving neighbourhoods across Hyderabad.',
+  },
+  {
+    icon: ClipboardCheck,
+    title: 'Transparent Enquiry Process',
+    text: 'Published starting prices with direct call, WhatsApp and quick form options.',
+  },
+  {
+    icon: Users,
+    title: 'Safety-Conscious Practices',
+    text: 'Careful indoor application keeping your family, pets and property in mind.',
   },
 ]
 
@@ -53,55 +71,79 @@ export default function WhyChooseUs() {
   return (
     <section
       id="why-us"
-      className="section-padding relative overflow-hidden bg-brand-navy"
+      className="section-padding relative overflow-hidden bg-brand-navy text-white"
       aria-labelledby="why-us-title"
     >
-      {/* Soft glow decorations */}
       <div
-        className="pointer-events-none absolute -left-24 top-0 h-72 w-72 rounded-full bg-brand-lime/10 blur-3xl"
+        className="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-brand-sky/10 blur-3xl"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute -bottom-24 right-0 h-72 w-72 rounded-full bg-brand-green/20 blur-3xl"
+        className="pointer-events-none absolute -bottom-24 left-0 h-80 w-80 rounded-full bg-brand-green/20 blur-3xl"
         aria-hidden="true"
       />
 
       <div className="container-page relative">
-        <SectionHeading
-          light
-          eyebrow="Why Choose Us"
-          title="Why Homes in Hyderabad Contact"
-          highlight={business.name}
-          description="Simple, clear and easy. Here is what you can expect when you get in touch."
-        />
+        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Left column: Image & CTA card */}
+          <motion.div
+            initial={{ opacity: 0, x: reduceAnimations ? 0 : -20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: '-40px' }}
+            transition={{ duration: reduceAnimations ? 0.2 : 0.45, ease: 'easeOut' }}
+            className="lg:col-span-5"
+          >
+            <SectionHeading
+              id="why-us-title"
+              light
+              align="left"
+              eyebrow="Why Choose Us"
+              title="Trusted Pest Control Made"
+              highlight="Simple & Reliable"
+              description={`Here is why homeowners and offices across ${business.city} choose ${business.name} for clean, dependable pest management.`}
+            />
 
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-          {reasons.map(({ icon: Icon, title, text }, index) => (
-            <motion.li
-              key={title}
-              className="group rounded-2xl bg-white/5 p-6 ring-1 ring-white/10 backdrop-blur transition duration-300 hover:bg-white/10 hover:ring-brand-lime/50"
-              initial={{ opacity: 0, y: reduceAnimations ? 0 : 28 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-40px' }}
-              transition={{
-                duration: reduceAnimations ? 0.2 : 0.5,
-                delay: reduceAnimations ? 0 : (index % 3) * 0.1,
-                ease: 'easeOut',
-              }}
-              whileHover={reduceAnimations ? undefined : { y: -6 }}
-            >
-              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-lime text-brand-navy transition-transform duration-300 group-hover:scale-110">
-                <Icon className="h-7 w-7" aria-hidden="true" />
-              </span>
-              <h3 className="mt-5 text-xl font-bold !text-white">{title}</h3>
-              <p className="mt-2 text-white/75">{text}</p>
-            </motion.li>
-          ))}
-        </ul>
+            <div className="overflow-hidden rounded-3xl bg-white/10 p-2 ring-1 ring-white/20">
+              <img
+                src="/images/lizard.jpg"
+                alt="Technician performing careful indoor wall treatment in a bright modern living room"
+                width={800}
+                height={600}
+                loading="lazy"
+                decoding="async"
+                className="aspect-[4/3] w-full rounded-2xl object-cover"
+              />
+            </div>
 
-        <div className="mt-12 flex flex-col justify-center gap-3 sm:flex-row">
-          <WhatsAppLink label="Chat on WhatsApp" />
-          <CallButton variant="light" label="Call Now" />
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <WhatsAppLink label="WhatsApp Us" trackingSource="why_us" />
+              <CallButton variant="yellow" label="Call Now" trackingSource="why_us" />
+            </div>
+          </motion.div>
+
+          {/* Right column: 8 reasons grid */}
+          <div className="grid gap-3.5 sm:grid-cols-2 lg:col-span-7">
+            {reasons.map(({ icon: Icon, title, text }, index) => (
+              <motion.div
+                key={title}
+                initial={{ opacity: 0, y: reduceAnimations ? 0 : 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-30px' }}
+                transition={{
+                  duration: reduceAnimations ? 0.2 : 0.4,
+                  delay: reduceAnimations ? 0 : (index % 4) * 0.05,
+                  ease: 'easeOut',
+                }}
+                className="rounded-2xl bg-white/10 p-4 ring-1 ring-white/15 backdrop-blur transition-all duration-200 hover:bg-white/15 hover:ring-brand-yellow/60 sm:p-5"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-yellow text-brand-navy-dark">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <h3 className="mt-3.5 text-base font-bold !text-white">{title}</h3>
+                <p className="mt-1 text-xs leading-relaxed text-white/80 sm:text-sm">{text}</p>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </div>
     </section>
