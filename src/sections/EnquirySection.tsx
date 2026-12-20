@@ -5,13 +5,12 @@ import {
   AlertCircle,
   CheckCircle2,
   ClipboardCheck,
-  Phone,
   ShieldCheck,
   Send,
 } from 'lucide-react'
 import { business } from '@/config/business'
 import { serviceDropdownOptions } from '@/data/services'
-import { buildEnquiryWhatsAppMessage, getPhoneLink, getWhatsAppLink } from '@/utils/whatsapp'
+import { buildEnquiryWhatsAppMessage, getWhatsAppLink } from '@/utils/whatsapp'
 import { trackConversion } from '@/utils/analytics'
 import { WhatsAppIcon } from '@/components/WhatsAppButton'
 import { useDeviceCapability } from '@/hooks/useScrollAnimation'
@@ -59,7 +58,8 @@ export default function EnquirySection({
     message: '',
   })
   const [errors, setErrors] = useState<FormErrors>({})
-  const [submittedMessage, setSubmittedMessage] = useState<string | null>(null)
+  const [lastWhatsAppUrl, setLastWhatsAppUrl] = useState<string | null>(null)
+  const [popupBlocked, setPopupBlocked] = useState(false)
 
   // Keep dropdowns synced when a user clicks a service, property or pricing card
   useEffect(() => {
@@ -78,6 +78,10 @@ export default function EnquirySection({
     setValues((prev) => ({ ...prev, [key]: value }))
     if (errors[key]) {
       setErrors((prev) => ({ ...prev, [key]: undefined }))
+    }
+    if (lastWhatsAppUrl) {
+      setLastWhatsAppUrl(null)
+      setPopupBlocked(false)
     }
   }
 
@@ -122,21 +126,22 @@ export default function EnquirySection({
       ...values,
       mobile: cleanMobile,
     })
+    const whatsappUrl = getWhatsAppLink(waMessage)
 
     trackConversion('enquiry_submit', {
       service: values.service,
       property_type: values.propertyType,
       location: values.location.trim(),
     })
+    trackConversion('whatsapp_click', {
+      source: 'enquiry_direct_submit',
+      service: values.service,
+    })
 
-    // Honest frontend-only behavior: prepare WhatsApp enquiry message directly
-    // (does not falsely claim enquiries are stored on a backend server).
-    setSubmittedMessage(waMessage)
-  }
-
-  const resetForm = () => {
-    setSubmittedMessage(null)
-    setErrors({})
+    // Directly open WhatsApp with the pre-filled enquiry message (no intermediate page)
+    setLastWhatsAppUrl(whatsappUrl)
+    const opened = window.open(whatsappUrl, '_blank', 'noopener,noreferrer')
+    setPopupBlocked(!opened)
   }
 
   return (
@@ -177,70 +182,7 @@ export default function EnquirySection({
           </div>
 
           <div className="p-5 sm:p-8">
-            {submittedMessage ? (
-              /* Honest confirmation state with direct WhatsApp & Call fallback */
-              <div className="rounded-2xl border-2 border-brand-green/25 bg-brand-green/5 p-6 text-center sm:p-8">
-                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-green text-white shadow-md">
-                  <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
-                </span>
-                <h3 className="mt-4 text-xl font-extrabold text-brand-navy sm:text-2xl">
-                  Your Enquiry Details Are Ready!
-                </h3>
-                <p className="mx-auto mt-2 max-w-xl text-sm text-slate-700 sm:text-base">
-                  Thank you, <strong>{values.fullName.trim()}</strong>. Because this website does not
-                  store customer enquiries on a server, tap the button below to send your enquiry
-                  directly to our team on WhatsApp or call us now.
-                </p>
-
-                <div className="mx-auto mt-5 max-w-md rounded-xl bg-white p-4 text-left text-xs text-slate-700 shadow-sm ring-1 ring-brand-navy/10 sm:text-sm">
-                  <p>
-                    <strong className="text-brand-navy">Service:</strong> {values.service}
-                  </p>
-                  <p className="mt-1">
-                    <strong className="text-brand-navy">Property:</strong> {values.propertyType}
-                  </p>
-                  <p className="mt-1">
-                    <strong className="text-brand-navy">Area:</strong> {values.location}
-                  </p>
-                  <p className="mt-1">
-                    <strong className="text-brand-navy">Mobile:</strong> +91{' '}
-                    {normalizeIndianMobile(values.mobile)}
-                  </p>
-                </div>
-
-                <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-                  <a
-                    href={getWhatsAppLink(submittedMessage)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() =>
-                      trackConversion('whatsapp_click', { source: 'enquiry_confirmation' })
-                    }
-                    className="btn-whatsapp px-7 py-3.5 text-base"
-                  >
-                    <WhatsAppIcon className="h-5 w-5" />
-                    <span>Send Enquiry on WhatsApp</span>
-                  </a>
-                  <a
-                    href={getPhoneLink()}
-                    onClick={() => trackConversion('call_click', { source: 'enquiry_confirmation' })}
-                    className="btn-primary px-7 py-3.5 text-base"
-                  >
-                    <Phone className="h-5 w-5" aria-hidden="true" />
-                    <span>Call {business.phoneDisplay}</span>
-                  </a>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={resetForm}
-                  className="mt-4 text-sm font-semibold text-brand-navy underline underline-offset-4 hover:text-brand-green"
-                >
-                  Edit enquiry details
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {/* Full Name */}
                   <div>
@@ -369,43 +311,46 @@ export default function EnquirySection({
                   </div>
                 </div>
 
-                {/* Submit & WhatsApp fallback row */}
+                {/* Direct WhatsApp submit row */}
                 <div className="flex flex-col items-stretch justify-between gap-3 border-t border-brand-navy/10 pt-4 sm:flex-row sm:items-center">
                   <p className="text-xs text-slate-500">
-                    Instant WhatsApp enquiry fallback • No spam • Free inspection guidance across{' '}
-                    {business.city}.
+                    Opens WhatsApp directly with your details pre-filled • Free inspection guidance
+                    across {business.city}.
                   </p>
 
-                  <div className="flex flex-col gap-2.5 sm:flex-row">
-                    <button type="submit" className="btn-green px-7 py-3.5 text-base font-bold">
-                      <Send className="h-4 w-4" aria-hidden="true" />
-                      <span>Submit Enquiry</span>
-                    </button>
+                  <button type="submit" className="btn-whatsapp shrink-0 px-7 py-3.5 text-base font-bold">
+                    <WhatsAppIcon className="h-5 w-5" />
+                    <span>Submit Enquiry on WhatsApp</span>
+                    <Send className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+
+                {lastWhatsAppUrl && (
+                  <div
+                    role="status"
+                    className={`flex flex-col items-start justify-between gap-2 rounded-xl border px-4 py-3 text-sm sm:flex-row sm:items-center ${
+                      popupBlocked
+                        ? 'border-brand-yellow bg-brand-yellow/15 text-brand-navy'
+                        : 'border-brand-green/25 bg-brand-green/5 text-brand-navy'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2 font-medium">
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-green" aria-hidden="true" />
+                      {popupBlocked
+                        ? 'Your browser blocked the WhatsApp pop-up. Tap the link to open WhatsApp directly:'
+                        : 'WhatsApp opened with your enquiry details. Did it not open?'}
+                    </span>
                     <a
-                      href={getWhatsAppLink(
-                        buildEnquiryWhatsAppMessage({
-                          fullName: values.fullName || 'Customer',
-                          mobile: values.mobile || 'Not shared yet',
-                          service: values.service,
-                          propertyType: values.propertyType,
-                          location: values.location || business.city,
-                          message: values.message,
-                        }),
-                      )}
+                      href={lastWhatsAppUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={() =>
-                        trackConversion('whatsapp_click', { source: 'enquiry_fallback' })
-                      }
-                      className="btn-outline px-5 py-3.5 text-sm font-bold text-[#1E9E52] hover:border-[#1E9E52] hover:bg-[#1E9E52]/5"
+                      className="shrink-0 font-bold text-[#1E9E52] underline underline-offset-4 hover:text-brand-navy"
                     >
-                      <WhatsAppIcon className="h-4 w-4" />
-                      <span>WhatsApp Instead</span>
+                      Open WhatsApp →
                     </a>
                   </div>
-                </div>
+                )}
               </form>
-            )}
           </div>
         </motion.div>
       </div>
